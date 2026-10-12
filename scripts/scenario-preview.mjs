@@ -268,10 +268,8 @@ try {
   if (phasePassed("phase-04-api-role-smoke")) {
     await phase("phase-05-browser-scn-003", async (result) => {
       const browser = await run(
-        process.execPath,
+        "pnpm",
         [
-          "scripts/test-runner.mjs",
-          "pnpm",
           "--filter",
           "@dd-tasks/web",
           "exec",

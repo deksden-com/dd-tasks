@@ -6,7 +6,6 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import postgres from "postgres";
-import { evidence, progress } from "../../../scripts/test-observation.mjs";
 
 const require = createRequire(import.meta.url);
 const tsx = require.resolve("tsx/cli");
@@ -46,15 +45,12 @@ async function launch(marker: string, checkout = root) {
     errors += String(data);
   });
   const ready = await new Promise<{ token: string }>((resolve, reject) => {
-    const timer =
-      process.env.DD_TASKS_TEST_WATCHDOG === "1"
-        ? undefined
-        : setTimeout(
-            () => reject(new Error(`probe timeout: ${errors}`)),
-            20000,
-          );
+    const timer = setTimeout(
+      () => reject(new Error(`probe timeout: ${errors}`)),
+      20000,
+    );
     child.once("exit", () => {
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
       reject(new Error(`probe exited: ${errors}`));
     });
     child.stdout?.on("data", (data) => {
@@ -63,8 +59,7 @@ async function launch(marker: string, checkout = root) {
         .split("\n")
         .find((line) => line.startsWith('{"ready":'));
       if (line) {
-        if (timer) clearTimeout(timer);
-        progress(`setup_step_completed:world_ready:${marker}`, "startup");
+        clearTimeout(timer);
         resolve(JSON.parse(line));
       }
     });
@@ -91,7 +86,6 @@ try {
   const exited = once(first.child, "exit");
   first.child.kill("SIGTERM");
   await exited;
-  progress("step_completed:cancelled_world_settled");
   const rows = await admin<
     { datname: string }[]
   >`SELECT datname FROM pg_database WHERE datname IN (${first.receipt.database}, ${second.receipt.database})`;
@@ -116,11 +110,6 @@ try {
   );
   console.log(
     "PASS concurrent worlds have distinct migration digests; cancelling one preserves the other's database and data",
-  );
-  evidence(
-    { name: "test-world-isolation", version: "1" },
-    { passed: 1, failed: 0, skipped: 0 },
-    [],
   );
 } finally {
   for (const child of children) {

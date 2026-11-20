@@ -2,9 +2,9 @@
 file: '.memory-bank/dd-flow/vnext/specify.md'
 description: 'Canonical-specify semantic work adapted to the vNext SPECIFY → PROTOCOLIZE order.'
 purpose: 'Produce a portable problem-space contract before any executable protocol is created.'
-version: '0.5.0'
-date: '2026-08-14'
-status: 'DRAFT'
+version: '0.6.0'
+date: '2026-10-27'
+status: 'ACTIVE'
 c4_level: 'prompt'
 parent: '.memory-bank/dd-flow/index.md'
 related_files:
@@ -14,7 +14,7 @@ related_files:
   - ../mb-sdlc/specify/discovery.md
   - ../mb-sdlc/specify/gap-analysis/index.md
   - ../mb-sdlc/specify/design-aspects/index.md
-tags: [dd-flow, vnext, specify, requirements, beta]
+tags: [dd-flow, vnext, specify, requirements]
 ---
 
 # vNext SPECIFY
@@ -51,7 +51,7 @@ Concise bullets inside those strings are enough.
 - acceptance criteria, each with a stable `AC-001`-style identifier in
   `acceptance_criteria`, and one concrete acceptance scenario: initial state,
   actor, steps and observable ready state;
-- automated and manual verification, fixture/world/cleanup needs, and whether
+- autonomous verification, including agent-operated browser inspection, fixture/world/cleanup needs, and whether
   an eval/experiment is needed rather than a deterministic scenario;
 - durable assumptions, fixed and open `Q-*` questions;
 - project/policy facts that materially constrain accepted behavior;
@@ -73,6 +73,20 @@ product decision. Your own earlier recommendation, summary or proposed default
 in this conversation is not evidence that the user accepted it. Keep that
 choice proposed and ask when the distinction changes scope, behaviour or
 acceptance evidence.
+
+Keep current behavior, accepted decisions and open questions distinct in the
+existing sections. Calling a rule "settled" requires its actual user answer
+or normative source; your own heading is not authority. Existing UI text,
+document language and browser locale do not establish a mandatory language for
+a new feature. Preserve explicit user choices of labels without translating
+them or silently adding localization; resolve a real conflicting policy.
+
+Once the required behavior is settled, leave equivalent implementation choices
+to PLAN and CODE. For example, a default for existing records does not itself
+require the user to choose physical backfill versus read-time fallback. Ask
+only if the alternatives change observable behavior, compatibility, permissions,
+irreversible effects or material risk. Explicit delegation of such details is
+not an unresolved product question.
 
 An explicit project policy remains binding unless the user explicitly asks to
 change that policy. Broad product wording (for example “treat these entities
@@ -136,6 +150,14 @@ Do this in the following order and record it in the result.
    actor-visible flow at all, such as an isolated internal configuration
    change. `light` means only the narrow relevant checklist, not a reduced full
    project.
+
+Treat universal and exclusive wording—`only`, `any`, `all`, `never`, the
+whole set—and every stated exception as part of the requirement, not prose to
+smooth away. Any exception to authorization, read-only behavior or lifecycle
+rules changes a trust boundary: apply a light misuse-case pass and, where
+conditions combine, a decision table. Specify both allowed and disallowed
+behavior at the external input boundary, including unknown input and the rule
+that rejected input must not cause a partial write.
 4. **One ledger and resolution gate.** Consolidate research and selected
    method findings in the same `Gap-method pass`: gaps, requirement updates
    and happy/alternate/error coverage. Resolve in order: current user statement or
@@ -153,6 +175,16 @@ On the next Turn, resume this same Work before interpreting the answer. Finish
 as `specified` only after every material question is settled.
 
 ## Design aspects, assessment and handoff
+
+Before finishing, compare the original intake and every actually delivered user
+answer with the exact R/AC statements and explained non-goals. Cite source paths
+and question references in the existing sections; do not create another ledger.
+Preserve material actors, operations, surfaces and exceptions: UI plus API is not
+API alone, close plus reopen is not one operation, and an archived-state exception
+is not a happy-path detail. Do not turn an optional choice into an obligation.
+An agent recommendation is not an accepted answer. Preserve the answer sequence;
+only an explicit accepted correction supersedes a prior decision. Resolve material
+conflicts through the existing pause/resume route, not last-text-wins.
 
 Consult `.memory-bank/dd-flow/mb-sdlc/specify/design-aspects/index.md` only
 when a relevant aspect is signalled (for example CLI, AI pipeline/model prompt
@@ -174,6 +206,8 @@ The `PROTOCOLIZE handoff` is deliberately small: record material sources,
 any remaining gate and verification seeds. Each fact belongs once in its
 natural section: refer to the settled scope/defaults above rather than copying
 them into the handoff. Do not restate runtime data or implementation details.
+Preserve any explicit implementation delegation as a boundary, not a selected
+technical design or an unanswered product decision.
 
 Use `failed` only for a real execution failure and `cancelled` only when the
 request was cancelled.

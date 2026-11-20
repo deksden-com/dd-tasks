@@ -18,7 +18,7 @@ tags: [dd-flow, specify, stage, requirements, spc-006]
 # SPECIFY stage
 
 The generated stage packet is authoritative for Git, runtime, permissions,
-aliases, session binding, write scope and completion command. Do not repeat
+aliases, session binding, planned coordination areas and completion command. Do not repeat
 those checks or inspect CLI help/status/version. Its embedded packet is the
 bounded context for this stage; do not reopen its sources unless new semantic
 evidence makes one specific source necessary.
@@ -28,6 +28,10 @@ problem-space gaps, question impact and scenario consequences. Ask the user
 only for decisions that project evidence cannot settle; do not ask for
 architecture, implementation order, worktree, merge or other solution-space
 choices.
+
+Apply the evidence and decision boundaries in [the bounded packet](packet.md):
+keep current behavior, sourced accepted task decisions and open target questions
+separate. Legacy behavior alone cannot settle an explicitly open feature choice.
 
 Write semantic results only to the target named by `<work_contract>`. If
 blocking product questions remain, set `status: waiting_for_user` and preserve

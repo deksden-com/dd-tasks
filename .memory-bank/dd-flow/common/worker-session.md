@@ -2,8 +2,8 @@
 file: '.memory-bank/dd-flow/common/worker-session.md'
 description: 'Shared session primer for worker, verifier, scout and aspect-review subagents.'
 purpose: 'Read before specialized worker prompts so focused subagents use explicit task packets, light project priming and source-backed reports instead of hidden orchestrator context.'
-version: '0.5.1'
-date: '2026-08-09'
+version: '0.7.0'
+date: '2026-10-26'
 status: 'ACTIVE'
 c4_level: 'documentation'
 parent: '.memory-bank/dd-flow/README.md'
@@ -16,6 +16,12 @@ related_files:
   - .memory-bank/dd-flow/mb-sdlc/plan-aspects/aspect-worker.md
 tags: [dd-flow, subagents, workers, priming, task-packet]
 history:
+  - version: '0.7.0'
+    date: '2026-10-26'
+    changes: 'Accepted dd-flow results end worker activity independently of native session retirement.'
+  - version: '0.6.0'
+    date: '2026-09-09'
+    changes: 'Aligned native/external capacity, bounded qualification and operator safe-point behavior with shared runtime ownership.'
   - version: '0.5.1'
     date: '2026-08-09'
     changes: 'Allowed dependency handoff to consume an accepted local aspect-map output or delegated report without promoting the predecessor.'
@@ -107,13 +113,26 @@ unit or `grouped_subagent` for a compatible subset.
 `requires_output_of` names the exact accepted predecessor output needed to
 start the packet. Related subject matter needs no edge. `group_id` identifies
 units sharing one job, `wave_id` is semantic dependency depth, and `batch_id`
-is only the capacity slice. Capacity comes from the current
-`available_subagent_slots`; zero is valid and unknown capacity is never
-replaced by one.
+is only the capacity slice. Native capacity comes from the qualified
+`available_subagent_slots`; zero is valid and unknown is never replaced by one.
+External concurrency comes from the frozen execution policy and runtime
+admission, not from native slots. Follow the runtime-issued launch/start
+packet; changing the profile file cannot alter an active Work's owner.
 
-For a probe, use an empty worker that reads no project sources, performs no
-priming/project tools, holds an accepted slot for 60 seconds and returns one
-short token. It does not receive a normal task packet or write flow artifacts.
+Capacity probes run outside the productive RUN through controller tooling.
+A probe child performs a bounded finite task without project reads, priming,
+project tools or artificial sleep. It does not receive a productive Work packet
+or write flow artifacts; native identity and cleanup evidence belong to runtime.
+
+## Operator interruption
+
+An operator pause/stop is separate from a semantic question or failure. On a
+pause request, preserve permitted in-flight results, use an exact safe-point
+acknowledgement only when issued by runtime, then end the turn. Do not launch
+children, wait in a sleep loop, replay a tool with unknown outcome or remove a
+dispatch fence. An acknowledgement is not evidence of physical settlement.
+Only controller reconciliation permits continuation of the retained Work;
+operator resume does not answer HITL or clear a product blocker.
 
 ## Grouped Packet Variant
 
@@ -132,7 +151,7 @@ group_manifest:
     - unit_id: <coverage unit>
       aspect_prompt: <one checked leaf path>
       read_scope: []
-      write_scope: []
+      planned_write_areas: []
       report_obligation:
         layout: grouped_sections | per_unit_file
         path: <group or unit report path>
@@ -206,9 +225,22 @@ dd-flow prompt render \
 
 Replace `--plan-item` with `--task-file "<RUN-home>/<stage>/.../worker-task.json"` for the generic route. The renderer validates either route before materializing the same launch prompt, stack and report artifacts. It does not launch the worker or infer task scope.
 
-The plan item supplies only task-specific `execution_context`: `prompt_profile`, `required_read`, `discovery_boundary`, `write_scope` and `checks`. It also carries the selected `semantic_spine`. The profile supplies stable worker rules; RUN facts supply the concrete workspace and report location. Do not duplicate common primer, Git or recovery prose in `execution_context`.
+The plan item supplies only task-specific `execution_context`: `prompt_profile`, `required_read`, `discovery_boundary`, `planned_write_areas` and `checks`. It also carries the selected `semantic_spine`. The profile supplies stable worker rules; RUN facts supply the concrete workspace and report location. Do not duplicate common primer, Git or recovery prose in `execution_context`.
 
-The renderer writes `launch-prompt.md`, `prompt-stack.json` and `render-report.json` under the selected RUN stage. `prompt-stack.json` identifies the static inputs and hashes so a later reviewer can reconstruct the instruction stack. Project sources remain paths to read, not copied content. A `required_read` or `discovery_boundary` source inside the selected RUN home uses checked `run://<relative-path>`; write scope remains project-local. Unsafe `.env`/outside-root paths, missing required reads, profile mismatch and stale workspace facts must fail before worker launch.
+The execution context has deliberately different strengths. `workspace_root`,
+accepted requirements and non-goals are **hard**: the worker must not write
+outside the selected RUN workspace or override accepted decisions. The current
+implementation is the starting state; its mismatch with the goal is normally the
+work to perform. Optional stop conditions protect specific accepted decisions,
+safety or evidence actions, not new user prohibitions. Retain genuine conflicts
+for coordinator resolution rather than treating every mismatch as a failed Work.
+`required_read` is mandatory starting material, not a read allowlist.
+`discovery_boundary` and `planned_write_areas` are **soft**: they help a worker
+find relevant code and help concurrent workers avoid collisions. They neither
+grant nor deny permission to change a project-local file. A necessary edit
+outside a planned area is completed and reported as coordination drift.
+
+The renderer writes `launch-prompt.md`, `prompt-stack.json` and `render-report.json` under the selected RUN stage. `prompt-stack.json` identifies the static inputs and hashes so a later reviewer can reconstruct the instruction stack. Project sources remain paths to read, not copied content. A `required_read` or `discovery_boundary` source inside the selected RUN home uses checked `run://<relative-path>`; the RUN workspace boundary remains hard while planned write areas remain advisory. Unsafe `.env`/outside-root paths, missing required reads, profile mismatch and stale workspace facts must fail before worker launch.
 
 For a dependency-aware review, the generic manifest's optional `handoff`
 contains only accepted hard-predecessor output paths and their verdicts, the
@@ -260,6 +292,14 @@ Read in this order:
 Do not run full `prime.md` from a worker unless the task packet explicitly asks for it.
 
 ## Work Boundaries
+
+Result acceptance and native session shutdown are separate. Use the exact issued
+finish command; a file or native "done" message is not accepted Work. Once
+dd-flow accepts your result, stop writing, running tools and creating tasks, and
+end the Turn. Do not repeat the Work or prompt a model merely because its native
+session/card has not closed. Preserve technical remarks for the controller, which
+owns retirement and conflicting-resource reconciliation. If acceptance is
+unknown, retain the exact command/operation and seek reconciliation, not replay.
 
 - Work only inside the packet's read/write boundaries.
 - Do not revert unrelated or user changes.

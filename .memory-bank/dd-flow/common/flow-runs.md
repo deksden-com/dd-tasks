@@ -2,9 +2,9 @@
 file: '.memory-bank/dd-flow/common/flow-runs.md'
 description: 'vNext RUN, Work, Session and filesystem materialization contract.'
 purpose: 'Read before implementing or operating a vNext flow stage.'
-version: '2.0.0-beta.1'
-date: '2026-08-27'
-status: 'BETA'
+version: '2.3.0'
+date: '2026-09-09'
+status: 'ACTIVE'
 c4_level: 'documentation'
 parent: 'README.md'
 related_files:
@@ -13,6 +13,19 @@ related_files:
   - runtime-cli.md
   - ../schemas/flow-run.schema.json
 tags: [dd-flow, run, work, session, materialization, vnext]
+history:
+  - version: '2.3.0'
+    date: '2026-09-09'
+    changes: 'Added frozen execution ownership and separated operator control from HITL and semantic lifecycle state.'
+  - version: '2.2.0'
+    date: '2026-08-31'
+    changes: 'Added MRG queue ownership, integrated-tree receipts and terminal MERGE fan-in.'
+  - version: '2.1.0'
+    date: '2026-08-31'
+    changes: 'Defined canonical protocol-scoped check references for PSET/bundle execution.'
+  - version: '2.0.0'
+    date: '2026-08-27'
+    changes: 'Defined the vNext RUN, Work, Session, filesystem and receipt contract.'
 ---
 
 # Flow runs
@@ -53,6 +66,13 @@ stage. It does not create a backward transition or a second attempt.
     checks/RCP-001/{receipt.json,stdout.log,stderr.log,artifacts/}
 ```
 
+`DD_FLOW_HOME` — техническое хранилище движка; оно не является проектом и не
+является feature worktree. У RUN есть три разные абсолютные координаты:
+`project_root` — стабильная идентичность проекта, `workspace_root` — текущая
+рабочая копия (в том числе feature worktree), `run_root` — каталог артефактов
+внутри `DD_FLOW_HOME`. Команды жизненного цикла всегда получают `project_root`,
+а все файловые артефакты RUN разрешаются от зарегистрированного `run_root`.
+
 Stage-owned semantic artifacts stay in the stage root. Work belongs to the RUN,
 not to a stage, and gets `works/<WRK>/` only when it owns a prompt/result packet.
 The root coordinator does not receive an empty duplicate directory.
@@ -75,12 +95,27 @@ several Works sequentially. Work and Session hierarchies are separate tables;
 their link is explicit. Provider session and agent ids are opaque. There is no
 public Agent-Turn entity or user-supplied session id.
 
-Ready Works whose normalized `write_scope` overlaps may not run concurrently.
-This is a scheduler collision guard, not an invented dependency. The engine
-returns both dependency and write-scope blockers with the currently ready Work
-commands.
+`planned_write_areas` are optional, soft coordination hints. They let the
+scheduler serialize two *currently running* Works likely to touch the same
+area; they never make PLAN invalid and never restrict a worker's necessary
+project-local edit. A hard `depends_on` remains the only execution dependency.
+The engine reports both dependency blockers and temporary coordination
+collisions with the currently ready Work commands.
 
 ## Lifecycle commands
+
+The RUN freezes resolved coordinator and worker profiles and explicit
+native/external delegation. Logical Work parentage does not invent native
+Session parentage for external roots. Managed execution belongs to one CLI
+controller even after its client exits; eval supplies experiment context and
+observes receipts rather than maintaining a second dispatch loop.
+
+Operator `run control` is distinct from HITL stage pause. Its durable admission
+barrier forbids new productive turns; permitted in-flight finish and safe-point
+acknowledgement do not themselves prove settlement. Pause/stop/resume retain
+RUN/Work identity, reconcile unknown outcomes and never replay completed Work.
+Resume does not answer HITL. Terminal scope cancellation cannot be undone by
+ordinary resume; partial physical/native drain remains explicitly pending.
 
 `stage start` is the first standalone command of a stage. Its response is the
 complete trusted stage packet: paths, project facts, exact schemas, exact finish
@@ -102,11 +137,15 @@ including a non-default `DD_FLOW_HOME`, and the same stage consumes the answer.
 - `WRK-*` allocation is global in one `DD_FLOW_HOME`, matching its database key.
 - Requirements and acceptance criteria are local `R-*` and `AC-*` ids.
 - Plan item ids remain the existing `P1`, `P2`, … contract.
-- Check declarations are local `CHK-*` ids.
+- Check declarations are local `CHK-*` ids; persisted runtime references use
+  `<PRT-ID>/CHK-*` so PSET members cannot collide.
 - Review findings are local `FIND-NNN` inside one reviewer Work; the canonical
   reference is `<WRK>/FIND-NNN`.
 - Check receipts are local `RCP-NNN`; the canonical reference is
   `<WRK>/RCP-NNN` or `<RUN>/RCP-NNN` for an aggregate gate.
+- Merge requests are global `MRG-NNN`. The `MRG-*` row owns FIFO position,
+  dispatch lease and the durable project integration lane through its child
+  MERGE Work; Session identity never owns the lane.
 
 Persist RUN artifacts as `run://<RUN>/<relative-path>`. Persist project files as
 repository-relative POSIX paths. Absolute paths are immediate prompt data only.

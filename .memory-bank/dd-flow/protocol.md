@@ -1,13 +1,32 @@
 # Protocol: материализация обсуждения в рабочий протокол
 
-Этот prompt запускается, когда свободное обсуждение с пользователем стало практической задачей, черновым планом работ или явным намерением изменить систему.
+Этот prompt используется только после явной просьбы пользователя оформить
+работу в протокол. Практическая задача, черновой план, «продолжай» или намерение
+изменить систему сами по себе не разрешают создавать RUN/PRT.
 
 Flow origin policy: `project_local`.
 
-`protocol.md` маршрутизирует практическую задачу в initial `specify`. Он не
-выполняет `plan`, `code` или `merge`.
+## Выбор поколения
 
-Если пользователь формулирует намерение как "оформи протокол", "создай протокол", "заведи протокол" или любой близкий вариант, это означает именно запуск `protocol.md` и переход в `specify`. Недостаточно просто записать summary или черновик без этого flow.
+Для новой явной формализации передай управление `vnext/start.md` и выполни
+его exact bootstrap command с prepared raw intake и выбранным runtime home.
+Возвращённый `worker_prompt_markdown` определяет работу SPECIFY; следующий
+этап берётся только из CLI directive. RUN создаётся до PRT; PROTOCOLIZE
+материализует delivery documents после принятого SPECIFY. Не применяй
+нижеследующий legacy checklist к active vNext и не переходи из SPECIFY
+напрямую к PLAN по наличию compact specification.
+
+Разделы ниже сохранены для подтверждённого legacy route с supported pinned
+engine. Они не являются новой ordinary entry, не создают вторую authority и
+не разрешают обходить missing binding или storage admission. Если поколение
+не определено, используй `go.md` для выбора входа, не угадывай его по PRT-файлу.
+
+## Legacy protocol route
+
+Legacy route не выполняет `plan`, `code` или `merge` в этом prompt.
+
+Явная формализация требует реального supported flow, не только summary или
+черновика. Для нового vNext входа authoritative route указан выше.
 
 ## Первый action
 
@@ -77,14 +96,14 @@ gate. Этот pass может завершиться без вопросов (`
 
 `PSET-*` остаётся human-readable coordination layer: topology не создаёт runtime entity, scheduler, очередь или новую lifecycle stage. Она объясняет, как уже созданные executable member protocols безопаснее исполнить и передать в существующий Git/merge contour.
 
-Сначала построй dependency graph из `blocked_by_protocols`, ожидаемого overlap write scope, общих контрактов и repository boundaries. В таблицу включай только feasible modes; рядом с таблицей кратко назови исключённые режимы и причину. Не выдумывай точные часы: укажи qualitative relative duration от самого быстрого feasible `baseline` и реальную причину overhead (критический путь, повторный bootstrap, merge/CI gates или ожидаемый conflict/rework).
+Сначала построй dependency graph из `blocked_by_protocols`, ожидаемого overlap planned coordination areas, общих контрактов и repository boundaries. В таблицу включай только feasible modes; рядом с таблицей кратко назови исключённые режимы и причину. Не выдумывай точные часы: укажи qualitative relative duration от самого быстрого feasible `baseline` и реальную причину overhead (критический путь, повторный bootstrap, merge/CI gates или ожидаемый conflict/rework).
 
 Поддерживаемые режимы:
 
 | Mode | Execution model | Когда применим |
 | --- | --- | --- |
-| `shared_serial_bundle` | Один feature branch/worktree; members идут в dependency order; каждый сохраняет `ready_for_merge`; один final bundle merge и cleanup | Связанная цепочка, общий контракт или заметный overlap write scope |
-| `isolated_parallel` | Независимые worktrees и параллельные members с их обычной интеграцией | Нет unresolved dependencies, write scopes раздельны, а итоговая интеграция не требует одного change bundle |
+| `shared_serial_bundle` | Один feature branch/worktree; members идут в dependency order; каждый сохраняет `ready_for_merge`; один final bundle merge и cleanup | Связанная цепочка, общий контракт или заметный overlap planned coordination areas |
+| `isolated_parallel` | Независимые worktrees и параллельные members с их обычной интеграцией | Нет unresolved dependencies, planned coordination areas раздельны, а итоговая интеграция не требует одного change bundle |
 | `isolated_dependency_waves` | Раздельные worktrees, но members запускаются только топологическими волнами | Есть безопасные параллельные волны с отдельными mutation scopes |
 
 Выбери режим и запиши в frontmatter/section PSET минимум:
@@ -98,7 +117,7 @@ execution_topology:
 
 Затем добавь текстовый execution graph и компактную таблицу feasible modes: mode, graph, relative duration и reason. Для `shared_serial_bundle` назови owner worktree/branch, запрети independent member merge/cleanup и явно укажи, что один existing `merge bundle` claim/complete закрывает всех ready members только после готовности всего selected bundle. Если member затрагивает отдельный Git repository, используй один companion branch/worktree для всего PSET в этом repository; один Git worktree не может охватывать несколько repositories.
 
-Перед первым `code` revalidate topology. Измени решение явно, а не молча, только если обнаружены material dependency, write-scope collision, cross-repository blocker или external gate. `blocked_by_protocols` остаётся единственным mandatory dependency mechanism для v1; topology не заменяет его.
+Перед первым `code` revalidate topology. Измени решение явно, а не молча, только если обнаружены material dependency, active planned-area collision, cross-repository blocker или external gate. `blocked_by_protocols` остаётся единственным mandatory dependency mechanism для v1; topology не заменяет его.
 
 В каждом member protocol frontmatter укажи:
 

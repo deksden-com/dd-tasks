@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "dd-flow/project-flow-pack-manifest@2",
   "title": "Project flow pack manifest",
-  "description": "Manifest for the curated project-local dd-flow pack installed under .memory-bank/dd-flow/.",
+  "description": "Manifest shape for current and retained historical project-local packs. The current producer separately enforces canonical-only exclusions; obsolete included paths remain readable for safe upgrade and preservation.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -81,7 +81,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["mb-init.md", "mb-upgrade.md", "mb-distill.md"]
+        "enum": ["mb-init.md", "mb-upgrade.md", "mb-distill.md", "mb-audit.md", "mb-fix.md", "review.md", "review-fix.md", "release.md", "deploy.md", "publish.md"]
       }
     },
     "generated_allow_patterns": {

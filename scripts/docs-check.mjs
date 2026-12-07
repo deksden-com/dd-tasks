@@ -13,28 +13,14 @@ observeToolErrors({ name: "docs", version: "1" });
 const requiredFiles = [
   "README.md",
   ".memory-bank/index.md",
-  ".memory-bank/structure.md",
-  ".memory-bank/plans/index.md",
-  ".memory-bank/plans/verification-matrix.md",
-  ".memory-bank/scenarios/index.md",
-  ".memory-bank/scenarios/SCN-001-foundation-acceptance.md",
-  ".memory-bank/scenarios/SCN-003-private-preview-runtime.md",
-  ".memory-bank/protocol/index.md",
-  ".memory-bank/protocol/PRT-001-checkpoint-01-foundation/index.md",
-  ".memory-bank/protocol/PRT-001-checkpoint-01-foundation/summary.md",
-  ".memory-bank/spec/system/index.md",
-  ".memory-bank/spec/engineering/index.md",
-  ".memory-bank/spec/operations/index.md",
-  ".memory-bank/spec/operations/check-profiles.md",
-  ".memory-bank/spec/operations/deploy-policy.md",
-  ".memory-bank/spec/operations/operational-access.md",
-  ".memory-bank/spec/operations/preview-stages.md",
-  ".memory-bank/spec/operations/secrets-policy.md",
-  ".memory-bank/spec/operations/workspace-bootstrap-policy.md",
-  ".memory-bank/spec/operations/runbooks/workspace-bootstrap.md",
-  ".memory-bank/spec/operations/runbooks/preview-runtime.md",
-  ".memory-bank/spec/operations/runbooks/exe-dev-preview.md",
-  ".memory-bank/spec/operations/scripts/bootstrap-workspace.sh",
+  ".memory-bank/product/overview.md",
+  ".memory-bank/system/architecture.md",
+  ".memory-bank/engineering/standards.md",
+  ".memory-bank/engineering/code-check-profile.json",
+  ".memory-bank/operations/runtime-and-checks.md",
+  ".memory-bank/scenarios/acceptance.md",
+  ".memory-bank/plans/roadmap.md",
+  "scripts/bootstrap-workspace.sh",
   "Dockerfile",
   "compose.preview.yml",
   "scripts/preview-build.mjs",
@@ -86,14 +72,7 @@ for (const relativePath of markdownFiles) {
     record(`missing frontmatter: ${relativePath}`);
     continue;
   }
-  for (const key of [
-    "description",
-    "purpose",
-    "version",
-    "date",
-    "status",
-    "parent",
-  ]) {
+  for (const key of ["summary", "kind", "status"]) {
     if (!new RegExp(`^${key}:\\s*\\S`, "m").test(frontmatter)) {
       record(`frontmatter ${key} missing: ${relativePath}`);
     }
@@ -112,13 +91,7 @@ for (const relativePath of markdownFiles) {
   }
 }
 
-const matrix = await readText(".memory-bank/plans/verification-matrix.md");
-const scenario = await readText(
-  ".memory-bank/scenarios/SCN-001-foundation-acceptance.md",
-);
-const previewScenario = await readText(
-  ".memory-bank/scenarios/SCN-003-private-preview-runtime.md",
-);
+const acceptance = await readText(".memory-bank/scenarios/acceptance.md");
 const packageJson = JSON.parse(await readText("package.json"));
 currentFile = "package.json";
 if (
@@ -131,48 +104,44 @@ if (
     "root package scripts must expose foundation/docs and preview build/scenario commands",
   );
 }
-currentFile = ".memory-bank/plans/verification-matrix.md";
+currentFile = ".memory-bank/scenarios/acceptance.md";
 if (
-  !matrix.includes("SCN-001") ||
-  !matrix.includes("verification-passport.md") ||
-  !matrix.includes("SCN-003") ||
-  !matrix.includes("pending_deploy_flow")
+  !acceptance.includes("SCN-001") ||
+  !acceptance.includes("SCN-003") ||
+  !acceptance.includes("pending_deploy_flow")
 ) {
   record(
-    "verification matrix must bind SCN-001 and SCN-003 with a pending live-provider row",
+    "acceptance scenarios doc must bind SCN-001, SCN-003, and pending_deploy_flow",
   );
 }
-currentFile = ".memory-bank/scenarios/SCN-001-foundation-acceptance.md";
 if (
   !(
-    scenario.includes("managed localhost") ||
-    scenario.includes("managed-localhost")
+    acceptance.includes("managed localhost") ||
+    acceptance.includes("managed-localhost")
   ) ||
-  !scenario.includes("file://") ||
-  !/(запрещ|forbidden|prohibit)/i.test(scenario)
+  !acceptance.includes("file://") ||
+  !/(запрещ|forbidden|prohibit)/i.test(acceptance)
 ) {
   record(
-    "SCN-001 must document managed localhost browser evidence and file:// prohibition",
+    "SCN-001 section must document managed localhost browser evidence and file:// prohibition",
   );
 }
 if (
-  !scenario.includes("phase-06-cleanup") ||
-  !scenario.includes("cleanup failure")
+  !acceptance.includes("phase-06-cleanup") ||
+  !acceptance.includes("cleanup failure")
 ) {
   record(
-    "SCN-001 must document mandatory cleanup and cleanup failure semantics",
+    "SCN-001 section must document mandatory cleanup and cleanup failure semantics",
   );
 }
-currentFile = ".memory-bank/scenarios/SCN-003-private-preview-runtime.md";
 if (
-  !previewScenario.includes("SCN-003") ||
-  !previewScenario.includes("preview-checkpoint") ||
-  !previewScenario.includes("preview-eval-output") ||
-  !previewScenario.toLowerCase().includes("live-provider") ||
-  !previewScenario.includes("does_not_prove")
+  !acceptance.includes("preview-checkpoint") ||
+  !acceptance.includes("preview-eval-output") ||
+  !acceptance.toLowerCase().includes("live-provider") ||
+  !acceptance.includes("does_not_prove")
 ) {
   record(
-    "SCN-003 must document both preview profiles, source/live split and proof limits",
+    "SCN-003 section must document both preview profiles, source/live split and proof limits",
   );
 }
 

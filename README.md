@@ -73,9 +73,8 @@ commit. It must:
 - describe only accepted current behavior and explicitly approved work;
 - keep project structure, policies, specifications, plans, scenarios, protocols,
   and code consistent;
-- use the installed project `dd-flow` rather than invent a parallel lifecycle;
-- route every product feature through `protocol -> specify -> plan -> code ->
-  readiness -> merge`;
+- use the v3 [Memory Bank](.memory-bank/index.md) (MBB v3, validated with `mb-lint --profile v3 --strict`) and project v3 flows (`.memory-bank/flows/`) via `dd-flow flow run`;
+- route product features through `specify -> plan -> plan-review -> code -> code-review -> merge` (or `quick-fix` for small scoped fixes);
 - preserve verification evidence required by the flow;
 - avoid references to hidden eval cases, rubrics, reference answers, or future
   checkpoints;

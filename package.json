@@ -8,7 +8,7 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "bootstrap": "bash .memory-bank/spec/operations/scripts/bootstrap-workspace.sh",
+    "bootstrap": "bash scripts/bootstrap-workspace.sh",
     "dev": "pnpm --parallel --filter @dd-tasks/api --filter @dd-tasks/web dev",
     "db:migrate": "pnpm --filter @dd-tasks/api db:migrate",
     "db:check": "pnpm --filter @dd-tasks/api db:check",

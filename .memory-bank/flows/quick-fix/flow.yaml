@@ -1,0 +1,28 @@
+name: quick-fix
+version: 1
+entry: fix
+defaults:
+  placement: local
+  max_repairs: 3
+  max_visits: 3
+stages:
+  fix:
+    placement: local
+    writes_code: true
+    prepare: node scripts/fix-prepare.mjs
+    prompt: prompts/fix.md
+    verify: node scripts/fix-verify.mjs
+    next:
+      pass: review
+
+  review:
+    placement: any
+    session:
+      fork: stage:fix
+      fallback: context-pack
+    prepare: node scripts/review-prepare.mjs
+    prompt: prompts/review.md
+    verify: node scripts/review-verify.mjs
+    next:
+      pass: done
+      revise: fix

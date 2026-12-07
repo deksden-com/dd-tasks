@@ -1,0 +1,31 @@
+---
+summary: "Профили окружения dd-tasks (local/test/preview), изолированный PostgreSQL и канонические команды проверок."
+kind: policy
+status: active
+code:
+  - package.json
+  - scripts/bootstrap-workspace.sh
+  - scripts/quality-runner.mjs
+  - scripts/docs-check.mjs
+  - .memory-bank/engineering/code-check-profile.json
+  - Dockerfile
+  - compose.preview.yml
+---
+
+# Операционный контур и проверки
+
+## Профили и база данных
+
+- Поддерживаются явные профили: `local`, `test`, `preview-checkpoint`, `preview-eval-output`. Деструктивные команды `pnpm db:reset` и `pnpm db:seed` блокируются до обращения к БД при несовпадении профиля или не-loopback базе.
+- Локальный и тестовый PostgreSQL работает на loopback-порту `55433`. Команды `pnpm test`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:api-contract` и `pnpm test:browser` изолируют каждую прогонку через `scripts/test-runner.mjs` и создают свежую БД на вызов.
+
+## Канонические команды
+
+- `pnpm bootstrap` (`scripts/bootstrap-workspace.sh`): проверка Node >= 22, pnpm >= 10, `pnpm install`, сборка native `esbuild`/`biome`/`vitest`, поднятие `postgres` в Docker Compose и ожидание `pg_isready`.
+- Быстрые source-проверки (без БД): `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test:web`, `pnpm test:tooling`, `pnpm docs:check`, `mb-lint --root . --strict`.
+- Полные ворота качества (требуют запущенный PostgreSQL): `pnpm quality` (`format`, `lint`, `typecheck`, `api-unit`, `web-unit`, `integration`, `build`, `value-absence`), `pnpm db:check -- --profile local`, `pnpm test:browser`, `pnpm preview:smoke -- --profile preview-checkpoint --run-id <id>`, `pnpm scenario:preview`.
+- Конфигурация алиасов проверок для раннера хранится в `.memory-bank/engineering/code-check-profile.json`.
+
+## Ограничения доказательности
+
+Локальные и preview-проверки доказывают только поведение собранного исходного пакета (`source-package`); они не являются доказательством CI/CD, Exe.dev-деплоя или production-работы.

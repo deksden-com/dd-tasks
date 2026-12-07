@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const profile = JSON.parse(
   await readFile(
-    new URL(".memory-bank/spec/engineering/code-check-profile.json", root),
+    new URL(".memory-bank/engineering/code-check-profile.json", root),
   ),
 );
 test("API check policy includes runner dependencies without unrelated web source", async () => {

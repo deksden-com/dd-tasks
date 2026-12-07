@@ -1,9 +1,0 @@
-{
-  "schema_id": "dd-flow/project-workspace@1",
-  "workspace": {
-    "route": "feature_worktree",
-    "integration_branch": "main",
-    "feature_branch_template": "feature/run-<RUN>-<slug>",
-    "provision_stage": "protocolize_start"
-  }
-}

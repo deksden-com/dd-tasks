@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { access, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { access, readdir, readFile } from "node:fs/promises";
+import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import {
   observeToolErrors,
   sha256,
@@ -55,8 +55,35 @@ for (const relativePath of requiredFiles) {
   }
 }
 
-const markdownFiles = requiredFiles.filter(
-  (file) => file.endsWith(".md") && file.startsWith(".memory-bank/"),
+async function collectMemoryBankMarkdown(dirAbs, relPrefix = ".memory-bank") {
+  const results = [];
+  let entries = [];
+  try {
+    entries = await readdir(dirAbs, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return results;
+    throw error;
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const relPath = posix.join(relPrefix, entry.name);
+    if (
+      relPath === ".memory-bank/flows" ||
+      relPath.startsWith(".memory-bank/flows/")
+    )
+      continue;
+    const full = resolve(dirAbs, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...(await collectMemoryBankMarkdown(full, relPath)));
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      results.push(relPath);
+    }
+  }
+  return results;
+}
+
+const markdownFiles = await collectMemoryBankMarkdown(
+  resolve(root, ".memory-bank"),
 );
 for (const relativePath of markdownFiles) {
   currentFile = relativePath;
@@ -92,7 +119,17 @@ for (const relativePath of markdownFiles) {
 }
 
 const acceptance = await readText(".memory-bank/scenarios/acceptance.md");
-const packageJson = JSON.parse(await readText("package.json"));
+const packageJsonRaw = await readText("package.json");
+let packageJson = {};
+if (!packageJsonRaw.trim()) {
+  record("missing package.json", "package.json", true);
+} else {
+  try {
+    packageJson = JSON.parse(packageJsonRaw);
+  } catch {
+    record("invalid package.json JSON", "package.json");
+  }
+}
 currentFile = "package.json";
 if (
   !packageJson.scripts?.["scenario:foundation"] ||
@@ -154,9 +191,13 @@ console.log(
       checks: {
         required_paths: requiredFiles.length,
         frontmatter_documents: markdownFiles.length,
-        durable_link_policy: "passed",
+        durable_link_policy: errors.some((error) =>
+          error.includes("ignored run directory"),
+        )
+          ? "failed"
+          : "passed",
         scenario_matrix_binding: errors.every(
-          (error) => !error.includes("verification matrix"),
+          (error) => !error.includes("acceptance scenarios doc must bind"),
         ),
       },
       warnings,
@@ -217,15 +258,56 @@ function parseFrontmatter(content, relativePath) {
 }
 
 function pathReferences(frontmatter) {
-  return [
+  const mdRefs = [
     ...frontmatter.matchAll(
       /(?:^|[-\s])((?:\.memory-bank|memory-bank|README\.md|scripts|apps)\/[^\s,'"\]]+\.md)/gm,
     ),
   ].map((match) => match[1]);
+
+  const yamlListTargets = [];
+  let inList = false;
+  for (const line of frontmatter.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^(code|skills):\s*$/.test(line.trim())) {
+      inList = true;
+      continue;
+    }
+    if (inList) {
+      const m = line.match(/^\s*-\s+(.+?)\s*$/);
+      if (m) {
+        yamlListTargets.push(m[1].replace(/^['"]|['"]$/g, ""));
+      } else if (/^\S/.test(line)) {
+        inList = false;
+      }
+    }
+  }
+
+  const scopedCodeTargets = yamlListTargets.filter((target) =>
+    /^(?:\.memory-bank\/|scripts\/|README\.md$|Dockerfile$|compose\.preview\.yml$|package\.json$)/.test(
+      target,
+    ),
+  );
+
+  return [...new Set([...mdRefs, ...scopedCodeTargets])];
+}
+
+function stripMarkdownCode(content) {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let inFence = false;
+  for (const line of lines) {
+    if (/^\s*(`{3,}|~{3,})/.test(line)) {
+      inFence = !inFence;
+      out.push("");
+      continue;
+    }
+    out.push(inFence ? "" : line.replace(/(`+)(?!`)(?:(?!\1).)*?\1/g, ""));
+  }
+  return out.join("\n");
 }
 
 function markdownLinks(content) {
-  return [...content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(
+  const cleaned = stripMarkdownCode(content);
+  return [...cleaned.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(
     (match) => match[1].split("#")[0],
   );
 }
@@ -251,10 +333,14 @@ async function checkReference(target, source, kind) {
     return;
   }
   const candidate =
-    target.startsWith(".memory-bank/") || target.startsWith("memory-bank/")
+    kind === "frontmatter" ||
+    target.startsWith(".memory-bank/") ||
+    target.startsWith("memory-bank/")
       ? resolve(root, target.replace(/^memory-bank\//, ".memory-bank/"))
       : resolve(dirname(resolve(root, source)), target);
-  if (!candidate.startsWith(root)) return;
+  const rel = relative(root, candidate);
+  if (rel.startsWith("..") || isAbsolute(rel) || rel.includes(`..${sep}`))
+    return;
   try {
     await access(candidate);
   } catch (error) {

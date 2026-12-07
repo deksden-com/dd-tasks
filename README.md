@@ -11,27 +11,19 @@ results belong to `deksden-com/dd-eval` and must not be copied here.
 
 `checkpoint-00-initial` preserves the intentional zero checkpoint and
 `checkpoint-01-foundation` preserves the accepted technical foundation.
-PRT-003 implements the local `checkpoint-02-core` slice: accounts and hashed
-server-side sessions, workspace owner/member isolation, project lifecycle,
-basic task CRUD, guarded PostgreSQL migrations/fixtures and minimal product UI.
+`checkpoint-02-core` adds accounts and hashed server-side sessions, workspace
+owner/member isolation, project lifecycle, task CRUD, guarded PostgreSQL
+migrations/fixtures, and the minimal React product UI.
 
-Local readiness and merge closure are owned by SCN-002 and RUN-298. The core
-implementation `5027fa1` is fast-forward integrated into local `main`; fresh
-stable-root checks pass and annotated tag `checkpoint-02-core` fixes the local
-checkpoint. It combines unit tests, real
-PostgreSQL integration and serialized Chromium acceptance; unit tests alone are
-not an acceptance claim. The local-only route does not publish this checkpoint
-to origin. CI, release, deployment, production, external IdP,
-invitations and checkpoint-03 remain out of scope.
-
-PRT-004 adds a disposable source-package preview contour in its exact feature
-worktree: one built Hono/Vite process, internal PostgreSQL, guarded
-profile/binding lifecycle, readiness and SCN-003 evidence. PRT-006 keeps
-provider visibility (`private|public`) independent from server-authoritative
-registration (`closed|open`): hosted defaults are `private+closed`, local/test
-defaults remain open, and `public+open` is rejected by the standard contour.
-Exe.dev public sharing is a separate deploy gate and never bypasses application
-login or workspace authorization.
+`checkpoint-03-preview-access-policy` adds a disposable one-port source-package
+preview contour (Hono + built Vite SPA + internal PostgreSQL) and independent
+provider visibility (`private|public`) + server registration (`closed|open`)
+defaults (`private+closed` hosted, open in local/test, `public+open` rejected).
+Exe.dev public sharing is a separate deploy gate (`pending_deploy_flow`) and
+never bypasses application login or workspace authorization. `task-priority` adds
+required `low | medium | high` task priorities in schema, API validation, UI,
+and tests. Verification combines unit tests, real PostgreSQL integration, and
+serialized Chromium acceptance (`docs:check`, `mb-lint`, and `quality` gates).
 
 ## Local development
 
@@ -49,8 +41,8 @@ The project is a small TypeScript monorepo:
 After `pnpm bootstrap`, use explicit profiles such as `pnpm db:reset --
 --profile local --run-id SCN002` and `pnpm db:seed -- --profile local
 --run-id SCN002`, then `pnpm dev`. Product routes start at
-`/login`; `/foundation` remains the technical regression surface. The seeded
-local/test accounts are documented by SCN-002 fixtures and must never be used as
+`/login`; `/foundation` remains the technical regression surface. The seeded local/test accounts are documented in
+[acceptance.md](.memory-bank/scenarios/acceptance.md) and must never be used as
 production provisioning.
 
 Canonical source checks are `pnpm quality`, `pnpm test:browser`,
@@ -71,9 +63,9 @@ The project Memory Bank is the source of truth for the state represented by its
 commit. It must:
 
 - describe only accepted current behavior and explicitly approved work;
-- keep project structure, policies, specifications, plans, scenarios, protocols,
+- keep product specs, architecture, engineering policies, plans, scenarios,
   and code consistent;
-- use the v3 [Memory Bank](.memory-bank/index.md) (MBB v3, validated with `mb-lint --profile v3 --strict`) and project v3 flows (`.memory-bank/flows/`) via `dd-flow flow run`;
+- use the v3 [Memory Bank](.memory-bank/index.md) (MBB v3, validated with `mb-lint --root . --profile v3 --strict` on `@deksden-com/mb-lint` v3 or `mb-lint . --strict` on `dd-memorybank/tools/mb-lint`) and project v3 flows (`.memory-bank/flows/`) via `dd-flow flow run`;
 - route product features through `specify -> plan -> plan-review -> code -> code-review -> merge` (or `quick-fix` for small scoped fixes);
 - preserve verification evidence required by the flow;
 - avoid references to hidden eval cases, rubrics, reference answers, or future

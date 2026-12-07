@@ -17,6 +17,6 @@ code:
 
 ## Переход на MBB v3 и `dd-flow` v3 (выполнен)
 
-- Банк памяти переведён с legacy MBB v2 на компактный MBB v3 (7 связных документов с 3–4 полями frontmatter и живыми `code:`-указателями, валидация через `mb-lint --profile v3 --strict`).
+- Банк памяти переведён с legacy MBB v2 на компактный MBB v3 (7 связных документов с 3–4 полями frontmatter и живыми `code:`-указателями, валидация через `mb-lint --root . --profile v3 --strict` или `dd-memorybank/tools/mb-lint` `. --strict`).
 - Подключён проектный v3-флоу `.memory-bank/flows/quick-fix/` (плюс совместимость со штатными flow-паками `dd-memorybank`: `sdlc`, `quick-fix`, `review`, `dreaming` через `dd-flow flow run`).
 - Дальнейшие продуктовые доработки (включая фильтрацию/сортировку задач и новые фичи) ведутся через `dd-flow` v3 и оцениваются через `dd-eval` v3.

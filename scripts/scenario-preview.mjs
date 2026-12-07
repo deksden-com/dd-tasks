@@ -385,8 +385,7 @@ const finalEvidence = {
   build_timestamp: buildManifest?.build_timestamp ?? null,
   access_policy: buildManifest?.access_policy ?? null,
   proof_id: `SCN-003-${profile}-${runId}`,
-  passport_id:
-    ".memory-bank/protocol/PRT-004-exe-preview-runtime/evidence/verification-passport.md",
+  passport_id: ".memory-bank/scenarios/acceptance.md",
   binding: safeBinding(binding),
   started_at: phases[0]?.started_at ?? null,
   ended_at: new Date().toISOString(),

@@ -21,8 +21,8 @@ code:
 
 ## Канонические команды
 
-- `pnpm bootstrap` (`scripts/bootstrap-workspace.sh`): проверка Node >= 22, pnpm >= 10, `pnpm install`, сборка native `esbuild`/`biome`/`vitest`, поднятие `postgres` в Docker Compose и ожидание `pg_isready`.
-- Быстрые source-проверки (без БД): `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test:web`, `pnpm test:tooling`, `pnpm docs:check`, `mb-lint --root . --strict`.
+- `pnpm bootstrap` (`scripts/bootstrap-workspace.sh`): проверка Node >= 22, pnpm >= 10, `pnpm install`, `pnpm rebuild esbuild` и проверка бинарников `esbuild`/`biome`/`vitest`/`rollup`, поднятие `postgres` в Docker Compose и ожидание `pg_isready`.
+- Быстрые source-проверки (без БД): `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test:web`, `pnpm build`, `pnpm docs:check`, `mb-lint --root . --profile v3 --strict` (или `node ../dd-memorybank/tools/mb-lint/cli.mjs . --strict`).
 - Полные ворота качества (требуют запущенный PostgreSQL): `pnpm quality` (`format`, `lint`, `typecheck`, `api-unit`, `web-unit`, `integration`, `build`, `value-absence`), `pnpm db:check -- --profile local`, `pnpm test:browser`, `pnpm preview:smoke -- --profile preview-checkpoint --run-id <id>`, `pnpm scenario:preview`.
 - Конфигурация алиасов проверок для раннера хранится в `.memory-bank/engineering/code-check-profile.json`.
 

@@ -1,0 +1,24 @@
+name: quick-fix
+version: 1
+entry: fix
+defaults:
+  placement: local
+  max_repairs: 3
+  max_visits: 3
+stages:
+  fix:
+    placement: local
+    writes_code: true
+    prompt: prompts/fix.md
+    next:
+      pass: review
+
+  review:
+    placement: any
+    session:
+      fork: stage:fix
+      fallback: context-pack
+    prompt: prompts/review.md
+    next:
+      pass: done
+      revise: fix

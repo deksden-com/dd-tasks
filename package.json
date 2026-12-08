@@ -1,0 +1,28 @@
+{
+  "name": "dd-tasks",
+  "private": true,
+  "version": "0.2.0",
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "format": "biome check --write .",
+    "format:check": "biome check .",
+    "lint": "biome lint .",
+    "typecheck": "pnpm --filter @dd-tasks/api typecheck && pnpm --filter @dd-tasks/web typecheck",
+    "build": "pnpm --recursive --if-present build",
+    "test:api": "pnpm --filter @dd-tasks/api test",
+    "test:web": "pnpm --filter @dd-tasks/web test",
+    "test:browser": "pnpm --filter @dd-tasks/web test:browser",
+    "test": "pnpm run test:api && pnpm run test:web",
+    "db:migrate": "pnpm --filter @dd-tasks/api db:migrate",
+    "dev": "pnpm --parallel --filter @dd-tasks/api --filter @dd-tasks/web dev"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.8"
+  }
+}

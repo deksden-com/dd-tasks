@@ -1,0 +1,10 @@
+{
+  "profile": "v3",
+  "ignorePaths": [
+    ".memory-bank/flows/**",
+    ".test-worlds/**",
+    "node_modules/**",
+    "dist/**",
+    "coverage/**"
+  ]
+}

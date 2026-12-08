@@ -87,26 +87,43 @@ test("SCN-002 core flow: auth, workspace, project, tasks, archive, isolation", a
 
   const tasksList = page.getByRole("list", { name: "Tasks", exact: true });
   const addTask = page.getByRole("button", { name: "Add task", exact: true });
+  const itemFor = (title: string) =>
+    tasksList.getByRole("listitem").filter({ hasText: title });
 
   // Add a task with description, then a second task.
   await page.getByLabel("Task title", { exact: true }).fill(firstTitle);
   await page.getByLabel("Task description", { exact: true }).fill(description);
+  await page.getByLabel("Task priority", { exact: true }).selectOption("high");
   await addTask.click();
   await expect(tasksList.getByText(firstTitle, { exact: true })).toBeVisible();
   await expect(tasksList.getByText(description, { exact: true })).toBeVisible();
+  await expect(
+    itemFor(firstTitle).getByText("Priority: High", { exact: true }),
+  ).toBeVisible();
 
+  // Second task uses the default priority (Medium).
   await page.getByLabel("Task title", { exact: true }).fill(secondTitle);
   await addTask.click();
   await expect(tasksList.getByText(secondTitle, { exact: true })).toBeVisible();
+  await expect(
+    itemFor(secondTitle).getByText("Priority: Medium", { exact: true }),
+  ).toBeVisible();
 
-  // Edit title of the first task.
+  // Edit title and priority of the first task.
   await page
     .getByRole("button", { name: `Edit task ${firstTitle}`, exact: true })
     .click();
   await page.getByLabel("Edit title", { exact: true }).fill(editedTitle);
+  await page.getByLabel("Edit priority", { exact: true }).selectOption("low");
   await page.getByRole("button", { name: "Save task", exact: true }).click();
   await expect(tasksList.getByText(editedTitle, { exact: true })).toBeVisible();
   await expect(tasksList.getByText(firstTitle, { exact: true })).toHaveCount(0);
+  await expect(
+    itemFor(editedTitle).getByText("Priority: Low", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    itemFor(editedTitle).getByText("Priority: High", { exact: true }),
+  ).toHaveCount(0);
 
   // Delete the second task.
   await page
@@ -133,6 +150,12 @@ test("SCN-002 core flow: auth, workspace, project, tasks, archive, isolation", a
     }),
   ).toHaveCount(0);
   await expect(tasksList.getByText(editedTitle, { exact: true })).toBeVisible();
+  await expect(
+    itemFor(editedTitle).getByText("Priority: Low", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Task priority", { exact: true })).toHaveCount(
+    0,
+  );
 
   // Restore project: task creation available again.
   await page

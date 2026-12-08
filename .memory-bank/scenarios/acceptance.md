@@ -1,5 +1,5 @@
 ---
-summary: "Сценарии приёмки dd-tasks: SCN-001 (health check), SCN-002 (аккаунты и сессии), SCN-003 (изоляция и роли), SCN-004 (жизненный цикл проектов), SCN-005 (CRUD задач и мобильный UI)."
+summary: "Сценарии приёмки dd-tasks: SCN-001 (health check), SCN-002 (аккаунты и сессии), SCN-003 (изоляция и роли), SCN-004 (жизненный цикл проектов), SCN-005 (CRUD задач и мобильный UI), SCN-006 (приоритет задач)."
 kind: detail
 status: active
 code:
@@ -12,6 +12,7 @@ code:
   - apps/web/src/LoginPage.test.tsx
   - apps/web/src/WorkspaceApp.test.tsx
   - apps/web/src/TasksPanel.test.tsx
+  - apps/web/src/api.test.ts
   - apps/web/tests/browser/health.spec.ts
   - apps/web/tests/browser/core.spec.ts
 ---
@@ -59,3 +60,13 @@ code:
 3. В браузере пользователь создаёт, редактирует и удаляет задачи; на ширине 390×844 страницы `/` и `/login` не имеют горизонтального переполнения.
 
 Проверки: `projects-tasks.test.ts`, `TasksPanel.test.tsx`, `core.spec.ts`.
+
+## `SCN-006`: Приоритет задач
+
+1. Задача без `priority` создаётся с `priority: "medium"`; допустимые уровни — ровно `low`, `medium`, `high`, и `priority` возвращается в ответах создания, изменения и списка задач.
+2. Принимаются только точные строки: `null`, не-строки, иной регистр (`"High"`), значения с пробелами (`" high "`), пустая строка и неизвестные значения (`"urgent"`) — `400 VALIDATION_ERROR`.
+3. `PATCH` только с `{ "priority": … }` допустим: меняет приоритет, не трогая `title`/`description`, и обновляет `updatedAt`; без полей `title`, `description`, `priority` — `400`.
+4. В архивном проекте список задач возвращает приоритет (`200`), а создание и `PATCH` с приоритетом (в том числе только приоритета) — `409 CONFLICT`, сохранённое значение не меняется; невалидный приоритет даёт `400` раньше `409`.
+5. В браузере форма создания содержит селект `Task priority` (`Low`/`Medium`/`High`, по умолчанию `Medium`), форма изменения — `Edit priority`; каждая задача в списке показывает текст `Priority: Low`/`Priority: Medium`/`Priority: High`, в том числе в архивном проекте, где селекты `Task priority` и `Edit priority` скрыты.
+
+Проверки: `projects-tasks.test.ts`, `api.test.ts`, `TasksPanel.test.tsx`, `core.spec.ts`.

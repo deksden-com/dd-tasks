@@ -6,6 +6,7 @@ import { conflict, validation } from "../errors.js";
 import {
   assertOnlyKeys,
   parseDescription,
+  parsePriority,
   parseTitle,
   readJsonObject,
 } from "../validation.js";
@@ -27,7 +28,7 @@ export function taskRoutes(ctx: Pick<DbContext, "sql" | "db">) {
       user.id,
     );
     const tasks = await sql<TaskRow[]>`
-      SELECT id, project_id AS "projectId", title, description,
+      SELECT id, project_id AS "projectId", title, description, priority,
              created_at AS "createdAt", updated_at AS "updatedAt"
       FROM tasks
       WHERE project_id = ${project.id}
@@ -44,17 +45,19 @@ export function taskRoutes(ctx: Pick<DbContext, "sql" | "db">) {
       user.id,
     );
     const body = await readJsonObject(c);
-    assertOnlyKeys(body, ["title", "description"]);
+    assertOnlyKeys(body, ["title", "description", "priority"]);
     const title = parseTitle(body.title);
     const description = parseDescription(body.description) ?? null;
+    const priority =
+      "priority" in body ? parsePriority(body.priority) : "medium";
     if (project.archivedAt) throw conflict(ARCHIVED);
     // The archived guard is repeated in SQL to close the check/insert race.
     const [task] = await sql<TaskRow[]>`
-      INSERT INTO tasks (project_id, title, description)
-      SELECT p.id, ${title}, ${description}
+      INSERT INTO tasks (project_id, title, description, priority)
+      SELECT p.id, ${title}, ${description}, ${priority}
       FROM projects p
       WHERE p.id = ${project.id} AND p.archived_at IS NULL
-      RETURNING id, project_id AS "projectId", title, description,
+      RETURNING id, project_id AS "projectId", title, description, priority,
                 created_at AS "createdAt", updated_at AS "updatedAt"
     `;
     if (!task) throw conflict(ARCHIVED);
@@ -69,31 +72,37 @@ export function taskRoutes(ctx: Pick<DbContext, "sql" | "db">) {
       user.id,
     );
     const body = await readJsonObject(c);
-    assertOnlyKeys(body, ["title", "description"]);
+    assertOnlyKeys(body, ["title", "description", "priority"]);
     const hasTitle = "title" in body;
     const hasDescription = "description" in body;
-    if (!hasTitle && !hasDescription) {
-      throw validation("At least one of title, description is required");
+    const hasPriority = "priority" in body;
+    if (!hasTitle && !hasDescription && !hasPriority) {
+      throw validation(
+        "At least one of title, description, priority is required",
+      );
     }
     const title = hasTitle ? parseTitle(body.title) : undefined;
     // null / empty / whitespace-only clears the description.
     const description = hasDescription
       ? (parseDescription(body.description) ?? null)
       : undefined;
+    const priority = hasPriority ? parsePriority(body.priority) : undefined;
     if (project.archivedAt) throw conflict(ARCHIVED);
     // Unchanged columns keep their current value; no undefined parameters.
     const titleSql = title === undefined ? sql`t.title` : sql`${title}`;
     const descriptionSql =
       description === undefined ? sql`t.description` : sql`${description}`;
+    const prioritySql =
+      priority === undefined ? sql`t.priority` : sql`${priority}`;
     const [updated] = await sql<TaskRow[]>`
       UPDATE tasks t
       SET title = ${titleSql}, description = ${descriptionSql},
-          updated_at = now()
+          priority = ${prioritySql}, updated_at = now()
       FROM projects p
       WHERE t.id = ${task.id} AND p.id = t.project_id
         AND p.archived_at IS NULL
       RETURNING t.id, t.project_id AS "projectId", t.title, t.description,
-                t.created_at AS "createdAt", t.updated_at AS "updatedAt"
+                t.priority, t.created_at AS "createdAt", t.updated_at AS "updatedAt"
     `;
     if (!updated) throw conflict(ARCHIVED);
     return c.json({ task: updated });

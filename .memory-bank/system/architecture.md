@@ -1,5 +1,5 @@
 ---
-summary: "Архитектура dd-tasks: монорепозиторий apps/api (Hono + Drizzle + postgres) и apps/web (React 19 + Vite + Tailwind), модель сессий, схема 0001_core и маршруты домена."
+summary: "Архитектура dd-tasks: монорепозиторий apps/api (Hono + Drizzle + postgres) и apps/web (React 19 + Vite + Tailwind), модель сессий, схема 0001_core + 0002_task_priority и маршруты домена."
 kind: concept
 status: active
 code:
@@ -9,6 +9,7 @@ code:
   - apps/api/src/db/schema.ts
   - apps/api/src/db/migrate.ts
   - apps/api/drizzle/0001_core.sql
+  - apps/api/drizzle/0002_task_priority.sql
   - apps/api/src/auth/password.ts
   - apps/api/src/auth/session.ts
   - apps/api/src/errors.ts
@@ -31,17 +32,17 @@ code:
 Проект организован как `pnpm` workspace из двух приложений (`apps/*`) с минимальными зависимостями:
 
 - **`apps/api` (`@dd-tasks/api`)**: HTTP-слой на Hono (`src/app.ts`) и точка запуска Node-сервера (`src/server.ts`, `@hono/node-server`). Работа с PostgreSQL идёт через `postgres` (`postgres.js`) и Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
-- **Миграции (`apps/api/drizzle/*.sql`)**: детерминированные SQL-файлы в алфавитном порядке (`0000_init.sql`, `0001_core.sql`), выполняются идемпотентно функцией `runMigrations` внутри транзакции с учётом в таблице `_schema_migrations`.
+- **Миграции (`apps/api/drizzle/*.sql`)**: детерминированные SQL-файлы в алфавитном порядке (`0000_init.sql`, `0001_core.sql`, `0002_task_priority.sql`), выполняются идемпотентно функцией `runMigrations` внутри транзакции с учётом в таблице `_schema_migrations`.
 - **`apps/web` (`@dd-tasks/web`)**: React 19 + TypeScript + Vite 6 + Tailwind CSS v4 SPA. В dev/test проксирует `/api` на адрес `API_URL` (`vite.config.ts`), не хранит секретов и полагается на API как на единый источник истины.
 - **Единый формат ошибок API**: все ошибки возвращаются в JSON-конверте `{ error: { code, message } }` (`HttpError` из `src/errors.ts`, обработчик `onError` в `src/app.ts`; прочие исключения — `500 INTERNAL_ERROR`).
 
-## Схема данных (`0001_core.sql`)
+## Схема данных (`0001_core.sql`, `0002_task_priority.sql`)
 
 - `users` — `email` хранится нормализованным (`lower(btrim(email))`, CHECK-ограничение) и уникален; `password_hash`.
 - `sessions` — `user_id` (каскадное удаление), уникальный `token_hash`, `expires_at`.
 - `workspaces` и `workspace_members` — составной ключ `(workspace_id, user_id)`, `role` ограничен значениями `owner`/`member`.
 - `projects` — `workspace_id`, `name`, `archived_at` (`NULL` — активный проект), `created_at`/`updated_at`.
-- `tasks` — `project_id`, `title`, `description` (nullable), `created_at`/`updated_at`.
+- `tasks` — `project_id`, `title`, `description` (nullable), `priority TEXT NOT NULL DEFAULT 'medium'` с CHECK-ограничением `tasks_priority_check` (`low`|`medium`|`high`; добавлено миграцией `0002_task_priority.sql`, существующие строки получают `medium`), `created_at`/`updated_at`.
 
 ## Аутентификация и сессии
 
@@ -66,5 +67,5 @@ code:
 
 - **Маршрутизация** (`App.tsx`): только `/login` и `/`, навигация через `history.pushState` с обработкой `popstate`. При загрузке вызывается `GET /api/auth/me`: аноним на `/` перенаправляется на `/login`, авторизованный пользователь на `/login` — на `/`. Заголовок `dd-tasks` и бейдж `health-status` присутствуют на всех страницах.
 - **`api.ts`** — типизированный клиент (`ApiError`, функции auth/workspace/member/project/task) с `credentials: "same-origin"` и JSON-телами.
-- **Компоненты**: `LoginPage.tsx` (вход и регистрация, ошибки в `role="alert"`), `WorkspaceApp.tsx` (переключатели workspace и проекта, участники, управление проектами для `owner`), `TasksPanel.tsx` (CRUD задач, баннер архивного проекта, кнопки `Edit task <title>` / `Delete task <title>`).
+- **Компоненты**: `LoginPage.tsx` (вход и регистрация, ошибки в `role="alert"`), `WorkspaceApp.tsx` (переключатели workspace и проекта, участники, управление проектами для `owner`), `TasksPanel.tsx` (CRUD задач, селекты приоритета `Task priority` / `Edit priority`, текст `Priority: <Level>` у каждой задачи, баннер архивного проекта, кнопки `Edit task <title>` / `Delete task <title>`).
 - Вёрстка мобильная по умолчанию: контейнеры `w-full min-w-0`, без горизонтального переполнения на ширине 390px.

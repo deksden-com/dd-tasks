@@ -115,6 +115,7 @@ describe("api client", () => {
       projectId: "p1",
       title: "Write docs",
       description: null,
+      priority: "medium" as const,
       createdAt: "x",
       updatedAt: "x",
     };
@@ -123,6 +124,13 @@ describe("api client", () => {
       task,
     );
     expect(lastCall(fn).url).toBe("/api/projects/p1/tasks");
+
+    fn = mockFetch(jsonResponse(201, { task: { ...task, priority: "high" } }));
+    await createTask("p1", { title: "Write docs", priority: "high" });
+    expect(JSON.parse(String(lastCall(fn).init.body))).toEqual({
+      title: "Write docs",
+      priority: "high",
+    });
 
     fn = mockFetch(jsonResponse(200, { task }));
     await updateTask("t1", { title: "New" });

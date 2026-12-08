@@ -13,9 +13,9 @@ code:
 
 ## Карта документов
 
-- [Продуктовый обзор](product/overview.md) — акторы, границы продукта и текущий срез (`v3-cp-02-core`).
-- [Архитектура системы](system/architecture.md) — монорепозиторий (`apps/api`, `apps/web`), Hono, Drizzle ORM, PostgreSQL-миграции, модель аутентификации/сессий, маршруты API и Vite SPA.
+- [Продуктовый обзор](product/overview.md) — акторы, границы продукта и текущий срез (`v3-cp-03-task-priority`, приоритет задач).
+- [Архитектура системы](system/architecture.md) — монорепозиторий (`apps/api`, `apps/web`), Hono, Drizzle ORM, PostgreSQL-миграции (`0000`–`0002`), модель аутентификации/сессий, маршруты API и Vite SPA.
 - [Стандарты разработки](engineering/standards.md) — TypeScript, Biome, конвенции `errors.ts`/`validation.ts`, правила Hono-параметров, точные Playwright-локаторы и дисциплина MBB v3.
 - [Операционный контур и проверки](operations/runtime-and-checks.md) — жизненный цикл локального PostgreSQL (`55433`), изолированный тест-раннер и канонические команды.
-- [Сценарии приёмки](scenarios/acceptance.md) — проверяемые сквозные сценарии (`SCN-001` … `SCN-005`).
+- [Сценарии приёмки](scenarios/acceptance.md) — проверяемые сквозные сценарии (`SCN-001` … `SCN-006`).
 - [Дорожная карта](plans/roadmap.md) — лестница неизменяемых чекпоинтов `dd-tasks` v3.

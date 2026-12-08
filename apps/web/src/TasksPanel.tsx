@@ -6,10 +6,19 @@ import {
   listTasks,
   type Project,
   type Task,
+  type TaskPriority,
   updateTask,
 } from "./api.js";
 
 export const ARCHIVED_BANNER = "This project is archived. Tasks are read-only.";
+
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
+const PRIORITIES: TaskPriority[] = ["low", "medium", "high"];
 
 export interface TasksPanelProps {
   project: Project;
@@ -34,18 +43,22 @@ export function TasksPanel({ project }: TasksPanelProps) {
   const ids = {
     title: useId(),
     description: useId(),
+    priority: useId(),
     editTitle: useId(),
     editDescription: useId(),
+    editPriority: useId(),
   };
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TaskPriority>("medium");
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editPriority, setEditPriority] = useState<TaskPriority>("medium");
 
   useEffect(() => {
     let active = true;
@@ -76,10 +89,12 @@ export function TasksPanel({ project }: TasksPanelProps) {
       const task = await createTask(projectId, {
         title,
         description: description.trim() === "" ? null : description,
+        priority,
       });
       setTasks((prev) => [...prev, task]);
       setTitle("");
       setDescription("");
+      setPriority("medium");
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -91,6 +106,7 @@ export function TasksPanel({ project }: TasksPanelProps) {
     setEditingId(task.id);
     setEditTitle(task.title);
     setEditDescription(task.description ?? "");
+    setEditPriority(task.priority);
   }
 
   async function onSave(event: FormEvent<HTMLFormElement>, taskId: string) {
@@ -101,6 +117,7 @@ export function TasksPanel({ project }: TasksPanelProps) {
       const updated = await updateTask(taskId, {
         title: editTitle,
         description: editDescription.trim() === "" ? null : editDescription,
+        priority: editPriority,
       });
       setTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
       setEditingId(null);
@@ -160,6 +177,21 @@ export function TasksPanel({ project }: TasksPanelProps) {
             maxLength={5000}
             rows={3}
           />
+          <label htmlFor={ids.priority} className="text-sm font-medium">
+            Task priority
+          </label>
+          <select
+            id={ids.priority}
+            className={inputClass}
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
+          >
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {PRIORITY_LABELS[p]}
+              </option>
+            ))}
+          </select>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className={buttonClass} disabled={busy}>
               Add task
@@ -210,6 +242,26 @@ export function TasksPanel({ project }: TasksPanelProps) {
                   maxLength={5000}
                   rows={3}
                 />
+                <label
+                  htmlFor={ids.editPriority}
+                  className="text-sm font-medium"
+                >
+                  Edit priority
+                </label>
+                <select
+                  id={ids.editPriority}
+                  className={inputClass}
+                  value={editPriority}
+                  onChange={(e) =>
+                    setEditPriority(e.target.value as TaskPriority)
+                  }
+                >
+                  {PRIORITIES.map((p) => (
+                    <option key={p} value={p}>
+                      {PRIORITY_LABELS[p]}
+                    </option>
+                  ))}
+                </select>
                 <div className="flex flex-wrap gap-2">
                   <button type="submit" className={buttonClass} disabled={busy}>
                     Save task
@@ -227,6 +279,9 @@ export function TasksPanel({ project }: TasksPanelProps) {
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="break-words font-medium text-slate-900">
                   {task.title}
+                </p>
+                <p className="text-sm text-slate-700">
+                  {`Priority: ${PRIORITY_LABELS[task.priority]}`}
                 </p>
                 {task.description ? (
                   <p className="whitespace-pre-wrap break-words text-sm text-slate-600">

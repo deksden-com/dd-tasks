@@ -114,6 +114,9 @@ export const tasks = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description"),
+    priority: text("priority", { enum: ["low", "medium", "high"] })
+      .notNull()
+      .default("medium"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -121,5 +124,11 @@ export const tasks = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (t) => [index("tasks_project_id_idx").on(t.projectId)],
+  (t) => [
+    index("tasks_project_id_idx").on(t.projectId),
+    check(
+      "tasks_priority_check",
+      sql`${t.priority} IN ('low', 'medium', 'high')`,
+    ),
+  ],
 );

@@ -30,11 +30,14 @@ export interface Project {
   updatedAt: string;
 }
 
+export type TaskPriority = "low" | "medium" | "high";
+
 export interface Task {
   id: string;
   projectId: string;
   title: string;
   description: string | null;
+  priority: TaskPriority;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,6 +50,7 @@ export interface Credentials {
 export interface TaskInput {
   title: string;
   description?: string | null;
+  priority?: TaskPriority;
 }
 
 export type TaskPatch = Partial<TaskInput>;

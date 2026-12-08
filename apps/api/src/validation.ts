@@ -92,6 +92,20 @@ export function parseDescription(v: unknown): string | null | undefined {
   return v.trim() === "" ? null : v;
 }
 
+export const TASK_PRIORITIES = ["low", "medium", "high"] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+/** Exact match only: no trimming or case folding. */
+export function parsePriority(v: unknown): TaskPriority {
+  if (
+    typeof v !== "string" ||
+    !(TASK_PRIORITIES as readonly string[]).includes(v)
+  ) {
+    throw validation("priority must be one of low, medium, high");
+  }
+  return v as TaskPriority;
+}
+
 export function isUuid(s: unknown): s is string {
   return typeof s === "string" && UUID_RE.test(s);
 }

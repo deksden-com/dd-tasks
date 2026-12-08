@@ -1,6 +1,6 @@
 import type { Sql } from "postgres";
 import { notFound } from "../errors.js";
-import { isUuid } from "../validation.js";
+import { isUuid, type TaskPriority } from "../validation.js";
 
 export type Role = "owner" | "member";
 
@@ -18,6 +18,7 @@ export type TaskRow = {
   projectId: string;
   title: string;
   description: string | null;
+  priority: TaskPriority;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -74,6 +75,7 @@ export async function loadTaskForUser(
       projectId: string;
       title: string;
       description: string | null;
+      priority: TaskPriority;
       createdAt: Date;
       updatedAt: Date;
       pWorkspaceId: string;
@@ -85,7 +87,7 @@ export async function loadTaskForUser(
     }[]
   >`
     SELECT t.id, t.project_id AS "projectId", t.title, t.description,
-           t.created_at AS "createdAt", t.updated_at AS "updatedAt",
+           t.priority, t.created_at AS "createdAt", t.updated_at AS "updatedAt",
            p.workspace_id AS "pWorkspaceId", p.name AS "pName",
            p.archived_at AS "pArchivedAt", p.created_at AS "pCreatedAt",
            p.updated_at AS "pUpdatedAt", m.role
@@ -103,6 +105,7 @@ export async function loadTaskForUser(
       projectId: r.projectId,
       title: r.title,
       description: r.description,
+      priority: r.priority,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
     },

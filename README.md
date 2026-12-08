@@ -43,7 +43,7 @@ After `pnpm bootstrap`, use explicit profiles such as `pnpm db:reset --
 --run-id SCN002`, then `pnpm dev`. Product routes start at
 `/login`; `/foundation` remains the technical regression surface. The seeded local/test accounts are documented in
 [acceptance.md](.memory-bank/scenarios/acceptance.md) and must never be used as
-production provisioning.
+production provisioning. Always stop the local PostgreSQL container (`docker compose down` or `docker compose stop postgres`) as soon as local development, DB-backed checks, or eval runs finish so it is not left running idle (never stop a host-managed container from inside an individual test invocation or parallel worktree).
 
 Canonical source checks are `pnpm quality`, `pnpm test:browser`,
 `pnpm db:check -- --profile local` and `pnpm docs:check`. The built preview

@@ -7,6 +7,7 @@ code:
   - scripts/bootstrap-workspace.sh
   - scripts/quality-runner.mjs
   - scripts/docs-check.mjs
+  - docker-compose.yml
   - .memory-bank/engineering/code-check-profile.json
   - Dockerfile
   - compose.preview.yml
@@ -18,6 +19,8 @@ code:
 
 - Поддерживаются явные профили: `local`, `test`, `preview-checkpoint`, `preview-eval-output`. Деструктивные команды `pnpm db:reset` и `pnpm db:seed` блокируются до обращения к БД при несовпадении профиля или не-loopback базе.
 - Локальный и тестовый PostgreSQL работает на loopback-порту `55433`. Команды `pnpm test`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:api-contract` и `pnpm test:browser` изолируют каждую прогонку через `scripts/test-runner.mjs` и создают свежую БД на вызов.
+- Поднимайте локальный PostgreSQL (`docker compose up -d --wait postgres` или `pnpm bootstrap`) только на время сессии локальной разработки, DB-проверок или прогона эвалов и **всегда останавливайте его сразу после завершения работы** (`docker compose down` или `docker compose stop postgres`), когда БД больше не нужна, чтобы контейнер не оставался работать вхолостую.
+- Не останавливайте управляемый хостом контейнер PostgreSQL изнутри отдельного изолированного запуска тестов или параллельного worktree/ячейки эвала, пока другие параллельные прогоны могут использовать `127.0.0.1:55433`.
 
 ## Канонические команды
 

@@ -1,16 +1,12 @@
 import { Hono } from "hono";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { DbContext } from "./db/index.js";
+import { HttpError } from "./errors.js";
+import { authRoutes } from "./routes/auth.js";
+import { projectRoutes } from "./routes/projects.js";
+import { taskRoutes } from "./routes/tasks.js";
+import { workspaceRoutes } from "./routes/workspaces.js";
 
-export class HttpError extends Error {
-  constructor(
-    public readonly status: ContentfulStatusCode,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { HttpError };
 
 export function createApp(ctx: Pick<DbContext, "sql" | "db">): Hono {
   const app = new Hono();
@@ -19,6 +15,13 @@ export function createApp(ctx: Pick<DbContext, "sql" | "db">): Hono {
     await ctx.sql`SELECT 1`;
     return c.json({ ok: true, db: "connected" });
   });
+
+  // Route factories attach requireUser per route (never via use()), so
+  // unknown paths fall through to notFound and public routes stay public.
+  app.route("/api", authRoutes(ctx));
+  app.route("/api", workspaceRoutes(ctx));
+  app.route("/api", projectRoutes(ctx));
+  app.route("/api", taskRoutes(ctx));
 
   app.notFound((c) => {
     return c.json(
